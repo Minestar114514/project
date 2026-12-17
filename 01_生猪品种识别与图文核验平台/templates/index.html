@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>档案核验 · 生猪品种识别与图文核验平台</title>
+<link rel="stylesheet" href="/static/style.css?v=20261216">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">猪</span>
+      <div class="brand-text">
+        <div class="brand-name">生猪品种识别与图文核验平台</div>
+        <div class="brand-sub">表号 YZX-01 · 本地同步</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/" class="{% if active == 'workbench' %}is-on{% endif %}">档案核验</a>
+      <a href="/breeds" class="{% if active == 'breeds' %}is-on{% endif %}">品种特征</a>
+      <a href="/docs" target="_blank" rel="noopener">接口文档</a>
+    </nav>
+  </div>
+  <div class="tape">
+    <div class="tape-in">
+      <span>模型 <b>BERT-base-chinese</b></span>
+      <span>视觉 <b>YOLOv8n</b></span>
+      <span>一致性阈值 <b>0.45</b></span>
+      <span>分类阈值 <b>0.55</b></span>
+      <span>检索索引 <b>52 条</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="hero">
+    <h1 class="hero-title">档案核验</h1>
+    <div class="hero-side">
+      <span class="hero-tag">YZX-01</span>
+      <p>上传猪只照片与品种体况描述，系统先验图文一致性，再判品种、找相似标准样本。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>档案核验单</h2>
+      <span class="sub">填毕提交，当场出结论</span>
+    </div>
+
+    <form id="verifyForm" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <div class="field-label"><b>猪只图片</b><em>*</em></div>
+          <div class="field-body">
+            <div class="dropzone" id="uploader">
+              <input type="file" id="fileInput" accept="image/*" hidden>
+              <div class="dropzone-in" id="uploaderEmpty">
+                <span>点击 <span class="pick">选择文件</span>，或将图片拖入本栏</span>
+                <small>jpg / png / bmp / webp · 单张 ≤ 8 MB</small>
+              </div>
+              <img id="preview" class="preview" alt="待核验图片预览" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><b>品种与体况描述</b><em>*</em></div>
+          <div class="field-body">
+            <textarea id="descInput" rows="3"
+              placeholder="例：全身被毛红棕色，体格粗壮结实，肌肉发达，背部宽平，四肢粗壮有力"></textarea>
+            <div class="quickfill" id="chips">
+              <span class="qf-k">按品种填特征 →</span>
+              {% for b in breeds %}<button type="button" data-desc="{{ b.traits|join('，') }}">{{ b.name }}</button>{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" id="submitBtn">提交核验</button>
+        <button type="button" class="btn btn-text" id="sampleBtn">载入示例</button>
+        <span class="spacer"></span>
+        <span class="hint" id="formHint" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>校验流程</h2>
+      <span class="sub">顺序不可颠倒</span>
+    </div>
+    <div class="flow">
+      <div class="flow-item">
+        <span class="flow-num">01</span>
+        <h3>按描述判品种</h3>
+        <p>BERT 把描述转成 768 维句向量，分类头输出五个品种的概率；低于 0.55 判为存疑。</p>
+      </div>
+      <div class="flow-item">
+        <span class="flow-num">02</span>
+        <h3>核对图文是否一致</h3>
+        <p>YOLOv8 框出主体，LAB 毛色直方图是主判据，体型只作加成；得分低于 0.45 驳回。</p>
+      </div>
+      <div class="flow-item">
+        <span class="flow-num">03</span>
+        <h3>检索相似样本</h3>
+        <p>同一句向量在标准样本库里算余弦，返回 Top 5 供现场对照；驳回的图不进索引。</p>
+      </div>
+    </div>
+  </section>
+
+  {% if specimens %}
+  <section>
+    <div class="section-head">
+      <h2>标准样本</h2>
+      <span class="sub">{{ specimens|length }} 个品种 · 来自当前检索索引</span>
+    </div>
+    <div class="specimen-strip">
+      {% for s in specimens %}
+      <figure class="specimen">
+        <img src="{{ s.image_url }}" alt="{{ s.breed_name }}标准样本" loading="lazy">
+        <figcaption>{{ s.breed_name }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="verdict" id="resultPanel" hidden>
+    <div class="seal" id="verdictSeal" hidden></div>
+    <div class="verdict-bar">
+      <span class="verdict-title">核验结论</span>
+      <span class="verdict-tag" id="stageBadge"></span>
+      <span class="verdict-time" id="elapsed"></span>
+    </div>
+    <p class="verdict-msg" id="resultMsg"></p>
+
+    <div class="block">
+      <h3 class="block-h"><span class="num">一</span>品种判定<span class="hint">句向量 + 分类头</span></h3>
+      <table class="tbl">
+        <caption id="classifyCap">判定明细</caption>
+        <tbody id="classifyBox"></tbody>
+      </table>
+      <table class="tbl" style="margin-top:14px">
+        <caption>各类别概率</caption>
+        <thead>
+          <tr><th style="width:130px">品种</th><th class="bar-cell">分布</th><th class="num" style="width:76px">概率</th></tr>
+        </thead>
+        <tbody id="scoreBars"></tbody>
+      </table>
+    </div>
+
+    <div class="block">
+      <h3 class="block-h"><span class="num">二</span>图文一致性<span class="hint">不一致即驳回</span></h3>
+      <table class="tbl">
+        <caption>视觉特征比对</caption>
+        <tbody id="consistencyBox"></tbody>
+      </table>
+      <table class="tbl" style="margin-top:14px">
+        <caption>判定依据</caption>
+        <tbody id="reasonList"></tbody>
+      </table>
+    </div>
+
+    <div class="block" id="retrievalCard" hidden>
+      <h3 class="block-h"><span class="num">三</span>相似标准样本<span class="hint" id="retrievalDesc"></span></h3>
+      <div class="samples" id="sampleList"></div>
+    </div>
+
+    <div class="block" id="detectCard" hidden>
+      <h3 class="block-h"><span class="num">四</span>目标检测明细<span class="hint">YOLOv8n</span></h3>
+      <table class="tbl">
+        <thead>
+          <tr><th style="width:120px">类别</th><th class="num" style="width:88px">置信度</th><th>边界框 x1, y1, x2, y2</th></tr>
+        </thead>
+        <tbody id="detectList"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>本地部署 · 同步链路直返结果 · 单次核验无需等待批量任务</span>
+    <span>结论仅作<b>档案初筛</b>依据，争议个体以现场鉴定为准</span>
+  </div>
+</footer>
+
+<script src="/static/app.js?v=20261216"></script>
+</body>
+</html>

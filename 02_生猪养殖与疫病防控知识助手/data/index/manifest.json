@@ -1,0 +1,10 @@
+{
+  "built_at": "2026-12-17 16:23:35",
+  "embedding_dim": 1024,
+  "chunk_count": 51,
+  "document_count": 7,
+  "threshold": 0.5,
+  "min_keyword_coverage": 0.35,
+  "model": "bge-m3-onnx-int8",
+  "pages_per_chars": 1800
+}

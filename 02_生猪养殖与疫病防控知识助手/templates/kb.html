@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}知识库 · 生猪养殖与疫病防控知识助手{% endblock %}
+{% block formno %}YZQ-02{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title">知识库</h1>
+  <div class="hero-side">
+    <span class="hero-tag">YZQ-02</span>
+    <p>文档按 # / ## 章节切分，保留出处元数据。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>知识库统计</h2>
+    <span class="sub">索引构建时间 {{ stats.build_time or '未记录' }}</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-cell"><span class="stat-k">知识片段</span><span class="stat-num">{{ stats.chunk_count }}</span></div>
+    <div class="stat-cell"><span class="stat-k">来源文档</span><span class="stat-num">{{ stats.document_count }}</span></div>
+    <div class="stat-cell"><span class="stat-k">章节数</span><span class="stat-num">{{ stats.chapter_count }}</span></div>
+    <div class="stat-cell"><span class="stat-k">总字符数</span><span class="stat-num">{{ stats.total_chars }}</span></div>
+    <div class="stat-cell"><span class="stat-k">向量维度</span><span class="stat-num">{{ stats.embedding_dim }}</span></div>
+    <div class="stat-cell"><span class="stat-k">联网沉淀</span><span class="stat-num">{{ stats.web_chunks }}</span></div>
+  </div>
+
+  <div class="section-head" style="margin-top:26px">
+    <h2>来源文档</h2>
+    <span class="sub">命中阈值 {{ stats.threshold }} · 待审 {{ stats.pending_count }} 条</span>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr><th>文档</th><th class="num" style="width:88px">章节</th><th class="num" style="width:88px">片段</th></tr>
+    </thead>
+    <tbody>
+      {% for doc in stats.documents %}
+      <tr>
+        <td>{{ doc.doc_title }}<span class="doc-code">{{ doc.doc_id }}</span></td>
+        <td class="num">{{ doc.chapter_count }}</td>
+        <td class="num">{{ doc.chunk_count }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="empty">索引为空，请先执行 scripts/build_index.py</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="grid-2">
+  <section class="sheet">
+    <div class="section-head">
+      <h2>提交新文档</h2>
+      <span class="sub">切分后入库并重建向量</span>
+    </div>
+    <form id="doc-form" class="stack">
+      <label class="field-label" for="filename">文件名（以 .md 结尾）</label>
+      <input id="filename" name="filename" type="text" placeholder="05_兽药残留与出栏管控.md" required>
+      <label class="field-label" for="content">Markdown 正文（以 # 一级标题开头，含多个 ## 章节）</label>
+      <textarea id="content" name="content" rows="11" required
+        placeholder="# 文档标题&#10;&#10;## 一、章节标题&#10;章节正文……&#10;&#10;## 二、章节标题&#10;章节正文……"></textarea>
+      <div class="actions" style="margin-top:6px">
+        <button type="submit" class="btn btn-primary">切分入库</button>
+        <button type="button" id="rebuild-btn" class="btn btn-text">全量重建索引</button>
+      </div>
+      <p id="doc-msg" class="form-msg"></p>
+    </form>
+  </section>
+
+  <section class="sheet">
+    <div class="section-head">
+      <h2>检索预览</h2>
+      <span class="sub">查看 Top 片段与相似度</span>
+    </div>
+    <form id="search-form" style="display:flex;gap:12px">
+      <input id="search-query" type="text" placeholder="输入任意问题，查看 Top 片段与相似度" required>
+      <button type="submit" class="btn btn-primary">检索</button>
+    </form>
+    <div id="search-result" style="margin-top:18px"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/kb.js?v=20261216" defer></script>
+{% endblock %}

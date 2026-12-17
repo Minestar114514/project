@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>品种特征 · 生猪品种识别与图文核验平台</title>
+<link rel="stylesheet" href="/static/style.css?v=20261216">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">猪</span>
+      <div class="brand-text">
+        <div class="brand-name">生猪品种识别与图文核验平台</div>
+        <div class="brand-sub">表号 YZX-02 · 收录 {{ breeds|length }} 个品种</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/" class="{% if active == 'workbench' %}is-on{% endif %}">档案核验</a>
+      <a href="/breeds" class="{% if active == 'breeds' %}is-on{% endif %}">品种特征</a>
+      <a href="/docs" target="_blank" rel="noopener">接口文档</a>
+    </nav>
+  </div>
+  <div class="tape">
+    <div class="tape-in">
+      <span>收录 <b>{{ breeds|length }}</b> 个品种</span>
+      <span>每品种 <b>6</b> 条特征</span>
+      <span>颜色权重 <b>75%</b></span>
+      <span>体型权重 <b>25%</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="hero">
+    <h1 class="hero-title">品种特征表</h1>
+    <div class="hero-side">
+      <span class="hero-tag">YZX-02</span>
+      <p>特征词直接参与图文一致性校验：描述与图片不符即驳回。</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>品种列表</h2>
+      <span class="sub">按品种逐项比对</span>
+    </div>
+    <div class="breed-grid">
+      {% for b in breeds %}
+      <article class="breed-card">
+        <div class="breed-id">
+          <div>
+            <div class="breed-name">{{ b.name }}</div>
+            <div class="breed-code">{{ b.label }}</div>
+          </div>
+          <div class="breed-alias">{{ b.aliases|join(' / ') }}</div>
+        </div>
+        <div class="breed-traits">
+          <ul class="traits">
+            {% for t in b.traits %}<li>{{ t }}</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="breed-side">
+          <div class="big">{{ "%02d"|format(loop.index) }}</div>
+          <div class="cap">NO.</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>校验规则</h2>
+      <span class="sub">怎么判、怎么驳回</span>
+    </div>
+    <dl class="rules">
+      <div class="rule-row">
+        <dt>校验顺序</dt>
+        <dd>先由描述文本判定品种，再按该品种的毛色与体型先验比对图片；顺序不可颠倒，否则错图会先进入检索。</dd>
+      </div>
+      <div class="rule-row">
+        <dt>一致性门槛</dt>
+        <dd>毛色直方图相似度是主判据，体型一致性只作加成（一致性 = 毛色 × (0.75 + 0.25 × 体型)）；低于阈值即驳回。</dd>
+      </div>
+      <div class="rule-row">
+        <dt>驳回后果</dt>
+        <dd>驳回的图片不写入档案、不进入相似样本检索，需重新上传与描述相符的图片。</dd>
+      </div>
+      <div class="rule-row">
+        <dt>样本来源</dt>
+        <dd>标准样本图为 Wikimedia Commons 实拍照片，经人工目视筛选与品种归档；共 52 张。</dd>
+      </div>
+    </dl>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>本地部署 · 同步链路直返结果 · 单次核验无需等待批量任务</span>
+    <span>结论仅作<b>档案初筛</b>依据，争议个体以现场鉴定为准</span>
+  </div>
+</footer>
+
+</body>
+</html>

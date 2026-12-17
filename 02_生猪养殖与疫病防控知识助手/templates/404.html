@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}页面不存在{% endblock %}
+
+{% block content %}
+<section class="panel center">
+  <h1>404 · 页面不存在</h1>
+  <p class="hero-sub">请求的路径 <code>{{ path }}</code> 没有对应页面。</p>
+  <p><a class="btn btn-primary" href="/">返回提问页</a></p>
+</section>
+{% endblock %}

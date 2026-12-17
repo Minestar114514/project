@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}生猪养殖与疫病防控知识助手{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v=20261216">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">疫</span>
+      <div class="brand-text">
+        <div class="brand-name">生猪养殖与疫病防控知识助手</div>
+        <div class="brand-sub">表号 {% block formno %}YZQ-01{% endblock %} · 本地知识库</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="/" class="{% if active == 'chat' %}is-on{% endif %}">防疫问答</a>
+      <a href="/kb" class="{% if active == 'kb' %}is-on{% endif %}">知识库</a>
+      <a href="/review" class="{% if active == 'review' %}is-on{% endif %}">沉淀待审</a>
+    </nav>
+  </div>
+  <div class="tape">
+    <div class="tape-in">
+      <span>命中阈值 <b>0.5</b></span>
+      <span>覆盖率下限 <b>0.35</b></span>
+      <span>向量维度 <b>1024</b></span>
+      <span>嵌入模型 <b>bge-m3</b></span>
+      <span>结果来源 <b>本地知识库</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>RAG 知识助手 · 命中阈值 0.5 · bge-m3 ONNX 本地推理</span>
+    <span>内容仅供<b>本场内部参考</b>，处置决策以驻场兽医意见为准</span>
+  </div>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

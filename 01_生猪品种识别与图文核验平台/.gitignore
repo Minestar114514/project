@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行期上传（首次运行自动生成）
+data/uploads/*
+!data/uploads/.gitkeep
+
+.idea/
+.DS_Store
+Thumbs.db

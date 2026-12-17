@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}防疫问答 · 生猪养殖与疫病防控知识助手{% endblock %}
+{% block formno %}YZQ-01{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title">防疫问答</h1>
+  <div class="hero-side">
+    <span class="hero-tag">YZQ-01</span>
+    <p>命中就引用原文并标出处，不命中就明确说没有，改走联网补齐。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>提问</h2>
+    <span class="sub">命中即引用原文，不命中不硬答</span>
+  </div>
+
+  <p class="lead">
+    免疫程序、用药规范、处置 SOP 均按章节切分入库。检索相似度 ≥ <strong>0.5</strong>
+    且关键词覆盖率达 <strong>0.35</strong> 时，直接引用原文段落作答并标出处；
+    两个条件任一不满足即视为未命中，改走 Plan-and-Execute 分步补齐。
+  </p>
+
+  <div class="stats">
+    <div class="st"><span class="st-k">知识片段</span><span class="st-v">{{ stats.chunk_count }}</span></div>
+    <div class="st"><span class="st-k">向量维度</span><span class="st-v">{{ stats.dim }}</span></div>
+    <div class="st"><span class="st-k">命中阈值</span><span class="st-v">{{ stats.threshold }}</span></div>
+    <div class="st"><span class="st-k">计划生成</span><span class="st-v is-word">{% if stats.llm_mode == 'llm' %}LLM{% else %}本地启发式{% endif %}</span></div>
+  </div>
+
+  <form id="ask-form" autocomplete="off">
+    <div class="ask">
+      <div class="q-row">
+        <input id="question" name="question" type="text" maxlength="500"
+               placeholder="例：猪瘟疫苗仔猪首免多少日龄、打几头份？" required>
+        <button type="submit" id="ask-btn" class="btn btn-primary">检索</button>
+      </div>
+      <div class="opts">
+        <label class="chk">
+          <input type="checkbox" id="allow-web" checked>
+          <span>未命中时允许联网补齐（Plan-and-Execute）</span>
+        </label>
+      </div>
+      <div class="opts">
+        <span class="opt-k">常用问题</span>
+        <button type="button" class="js-sample">氟苯尼考的休药期是多久</button>
+        <button type="button" class="js-sample">发现非洲猪瘟疑似病例第一步怎么处理</button>
+        <button type="button" class="js-sample">猪场周边野猪活动频繁如何防范</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>命中判定</h2>
+    <span class="sub">两条条件同时满足才作答</span>
+  </div>
+  <div class="flow">
+    <div class="flow-item">
+      <span class="flow-num">01</span>
+      <h3>语义相似度</h3>
+      <p>问题与片段的 1024 维向量做余弦，≥ 0.5 才算候选；低于阈值判未命中。</p>
+    </div>
+    <div class="flow-item">
+      <span class="flow-num">02</span>
+      <h3>关键词覆盖率</h3>
+      <p>问题实词在片段里出现的比例 ≥ 0.35，用来过滤「都是猪场语境但不相关」的误命中。</p>
+    </div>
+    <div class="flow-item">
+      <span class="flow-num">03</span>
+      <h3>两项都通过才作答</h3>
+      <p>直接引用原文段落并给出处，不改写、不概括；任一不过转为未命中。</p>
+    </div>
+  </div>
+</section>
+
+<div id="result" aria-live="polite" style="display:flex;flex-direction:column;gap:24px"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/app.js?v=20261216" defer></script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}沉淀待审 · 生猪养殖与疫病防控知识助手{% endblock %}
+{% block formno %}YZQ-03{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title">沉淀待审</h1>
+  <div class="hero-side">
+    <span class="hero-tag">YZQ-03</span>
+    <p>联网补齐的结果先标待审，驻场兽医核验后才进知识库。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>审核规则</h2>
+    <span class="sub">通过 / 驳回两级</span>
+  </div>
+  <p class="lead">
+    未命中知识库的提问会转走 Plan-and-Execute 联网补齐，产生的内容以
+    <strong>未完待审</strong> 状态回灌，不参与检索召回。驻场兽医定期人工筛选：
+    核验无误的「通过」并入知识库，有误的「驳回」立即从索引物理删除并记录原因，
+    避免错答被反复检索放大。
+  </p>
+  <div class="stats">
+    <div class="st"><span class="st-k">待审条目</span><span class="st-v">{{ pending_count }}</span></div>
+    <div class="st"><span class="st-k">近期通过</span><span class="st-v">{{ approved|length }}</span></div>
+    <div class="st"><span class="st-k">近期驳回</span><span class="st-v">{{ rejected|length }}</span></div>
+    <div class="st"><span class="st-k">状态流转</span><span class="st-v is-word">pending → approved / rejected</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>待审条目</h2>
+    <span class="sub">通过即入库可检索 · 驳回即物理删除</span>
+  </div>
+
+  <div id="review-list" class="review-list">
+    {% for item in pending %}
+    <article class="rev" data-chunk-id="{{ item.chunk_id }}">
+      <header class="rev-head">
+        <span class="tag is-warn">待审</span>
+        <strong>{{ item.doc_title }}</strong>
+        <span class="rev-meta">{{ item.chapter }}　第 {{ item.page }} 页</span>
+      </header>
+      {% if item.question %}<p class="rev-q">来源问题：{{ item.question }}</p>{% endif %}
+      <p class="rev-text">{{ item.text }}</p>
+      <footer class="rev-actions">
+        <button class="btn btn-sm btn-approve js-approve" data-chunk-id="{{ item.chunk_id }}">通过并保留</button>
+        <button class="btn btn-sm btn-reject js-reject" data-chunk-id="{{ item.chunk_id }}">驳回并删除</button>
+      </footer>
+      <div class="rev-reject" hidden>
+        <input type="text" class="js-reason" maxlength="300" placeholder="填写驳回原因，例：剂量与现行规范不符">
+        <button class="btn btn-sm btn-reject js-reject-confirm" data-chunk-id="{{ item.chunk_id }}">确认驳回</button>
+      </div>
+    </article>
+    {% else %}
+    <p class="empty">当前无待审条目。当提问未命中知识库并触发联网补齐后，结果会自动进入本队列。</p>
+    {% endfor %}
+  </div>
+  <p id="review-msg" class="form-msg"></p>
+</section>
+
+<div class="grid-2">
+  <section class="sheet">
+    <div class="section-head">
+      <h2>近期已通过</h2>
+      <span class="sub">{{ approved|length }} 条</span>
+    </div>
+    <ul class="rec">
+      {% for item in approved %}
+      <li>
+        <span class="tag is-pass">已通过</span>
+        <div class="rec-body">
+          <strong>{{ item.doc_title }}</strong>
+          <span class="rec-meta">{{ item.chapter }}　{{ item.reviewed_at or item.created_at }}　{{ item.reviewer or '驻场兽医' }}</span>
+          <p class="rec-text">{{ item.text[:120] }}{% if item.text|length > 120 %}…{% endif %}</p>
+        </div>
+      </li>
+      {% else %}
+      <li class="empty" style="border:0">暂无记录</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="sheet">
+    <div class="section-head">
+      <h2>近期已驳回</h2>
+      <span class="sub">含驳回原因</span>
+    </div>
+    <ul class="rec">
+      {% for item in rejected %}
+      <li>
+        <span class="tag is-fail">已驳回</span>
+        <div class="rec-body">
+          <strong>{{ item.doc_title }}</strong>
+          <span class="rec-meta">{{ item.chapter }}　{{ item.reviewed_at or item.created_at }}</span>
+          <p class="rec-text" style="color:var(--reject)">驳回原因：{{ item.reason or '未填写' }}</p>
+          <p class="rec-text">{{ item.text[:100] }}{% if item.text|length > 100 %}…{% endif %}</p>
+        </div>
+      </li>
+      {% else %}
+      <li class="empty" style="border:0">暂无记录</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/review.js?v=20261216" defer></script>
+{% endblock %}
