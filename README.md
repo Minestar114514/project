@@ -25,15 +25,17 @@
 ### 手动运行（任意系统）
 
 ```bash
-# 项目一
+# 项目一（在仓库根目录执行）
 cd 01_生猪品种识别与图文核验平台
 pip install -r requirements.txt
-python _tools/download_weights.py        # 从仓库根目录执行
+python ..\_tools\download_weights.py bert
+python ..\_tools\download_weights.py yolo
 python -m uvicorn app.main:app --port 8010
 
-# 项目二
-cd 02_生猪养殖与疫病防控知识助手
+# 项目二（在仓库根目录执行）
+cd ../02_生猪养殖与疫病防控知识助手
 pip install -r requirements.txt
+python ..\_tools\download_weights.py bge
 python -m uvicorn app.main:app --port 8011
 ```
 

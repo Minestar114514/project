@@ -1,0 +1,8 @@
+﻿_weights/
+.hf-cache/
+_weights
+__pycache__/
+*.py[cod]
+.idea/
+.DS_Store
+Thumbs.db

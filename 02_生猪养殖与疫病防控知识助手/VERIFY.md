@@ -1,7 +1,7 @@
 # 验证记录（VERIFY.md）
 
 > 本文件记录**实际启动服务后**用 Python 请求接口得到的真实输出，非构造样例。
-> 验证环境：Windows 11｜Python `E:\Anaconda\envs\Mine-NLP\python.exe`｜服务 `http://127.0.0.1:8011`｜
+> 验证环境：Windows 11｜Python 3.10+｜服务 `http://127.0.0.1:8011`｜
 > 嵌入模型 bge-m3 ONNX int8（`dense_vecs` = **1024 维**，启动时 `assert` 通过）｜
 > 无 `DEEPSEEK_API_KEY`（走本地启发式 Planner + 离线模拟检索）。
 > 验证起点为**干净索引**（37 片段，pending = 0），全部链路依次在同一个服务实例上跑通。
@@ -9,10 +9,10 @@
 ## 0. 复现方式
 
 ```powershell
-cd C:\Users\21051\Desktop\项目\02_生猪养殖与疫病防控知识助手
-E:\Anaconda\envs\Mine-NLP\python.exe -m uvicorn app.main:app --port 8011
+cd 02_生猪养殖与疫病防控知识助手
+python -m uvicorn app.main:app --port 8011
 # 另开一个终端：
-E:\Anaconda\envs\Mine-NLP\python.exe scripts\verify_chains.py
+python scripts\verify_chains.py
 ```
 
 脚本会先通过 `/api/search` **探测**候选问题再自动挑选用例；链路顺序经过刻意编排

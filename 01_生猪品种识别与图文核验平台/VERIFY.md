@@ -1,7 +1,7 @@
 # 项目一实测验证记录
 
 本文件记录**真实执行**的验证结果，不是设计说明。所有命令都在
-`E:\Anaconda\envs\Mine-NLP\python.exe` + 项目根目录下执行。
+项目根目录下、用 Python 3.10+ 解释器执行。
 
 ---
 
@@ -21,7 +21,7 @@
 加载日志：
 
 ```
-[CHECK] 模型路径: C:\Users\21051\Desktop\项目\_weights\bert-base-chinese
+[CHECK] 模型路径: <项目根>\_weights\bert-base-chinese
 [CHECK] 分类头已加载: True
 [CHECK] 向量维度: 768   L2 范数: 1.000000
 ```
